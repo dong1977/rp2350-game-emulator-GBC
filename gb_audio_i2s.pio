@@ -1,0 +1,13 @@
+.program gb_audio_i2s
+.side_set 2
+
+.wrap_target
+    out pins, 1 side 2
+    jmp x--, 0 side 3
+    out pins, 1 side 0
+    set x, 14 side 1
+    out pins, 1 side 0
+    jmp x--, 4 side 1
+    out pins, 1 side 2
+    set x, 14 side 3
+.wrap

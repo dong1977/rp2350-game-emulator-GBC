@@ -1,0 +1,42 @@
+.program tft_parallel
+.side_set 1  opt       ; 1 chân làm Side-set (WR pin)
+
+; --- Khối GHI dữ liệu (Write) ---
+; Mặc định chân WR ở mức CAO (1) khi nghỉ
+;public write_loop:
+;    out pins, 8         side 0b1 ; Đẩy 8 bit ra bus, kéo WR xuống THẤP (0), giữ 1 chu kỳ
+;    nop                 side 0b0 [1];
+;    jmp write_loop      side 0b1 ; Kéo WR lên CAO (1) để LCD chốt dữ liệu, lặp lại nếu có data
+
+.wrap_target
+    out pins, 8        side 0b1 
+    nop                side 0b0 [1]
+    nop                side 0b1
+.wrap
+
+.program tft_8bit_read
+.side_set 1             ; 1 chân Side-set (Lần này gán cho chân RD)
+
+;.wrap_target      
+;    nop                 side 0b0 [2]
+;    in pins, 8          side 0b1 [3]       
+;    push block          side 0b1 [4]
+;.wrap
+
+;public read_loop:
+;    pull block          side 0b1     ; Chờ lệnh từ CPU, lấy số lượng byte cần đọc vào OSR
+;    mov x, osr          side 0b1     ; Chuyển số lượng byte vào thanh ghi X để đếm vòng lặp
+
+;read_bytes:
+;    nop                 side 0b0 [2] ; Kéo RD xuống THẤP (0) để LCD xuất dữ liệu ra bus (chờ 2 chu kỳ cho ổn định)
+;    in pins, 8          side 0b1     ; Đọc 8 bit từ bus vào IN ISR, đồng thời kéo RD lên CAO (1)
+;    jmp x-- read_bytes  side 0b1     ; Vòng lặp cho đến khi đọc đủ số byte yêu cầu
+
+public read_loop:
+    set x, 3            side 0b1     
+    
+read_bytes:
+    nop                 side 0b0 [2] 
+    in pins, 8          side 0b1 [3]     
+    jmp x-- read_bytes  side 0b1  
+    push block          side 0b1 [4]
